@@ -37,8 +37,8 @@ class modTurnstileCaptcha extends DolibarrModules
 	{
 		$this->db = $db;
 
-		// TODO reserve an id on https://wiki.dolibarr.org/index.php/List_of_modules_id before any publication
-		$this->numero = 500006;
+		// Range 194111 - 194120 of Pichinov, see https://wiki.dolibarr.org/index.php/List_of_modules_id
+		$this->numero = 194119;
 		$this->rights_class = 'turnstilecaptcha';
 		$this->family = 'technic';
 		$this->module_position = '90';
@@ -47,9 +47,9 @@ class modTurnstileCaptcha extends DolibarrModules
 		$this->descriptionlong = 'TurnstileCaptchaDescriptionLong';
 		$this->editor_name = 'Pichinov';
 		$this->editor_url = 'https://www.pichinov.com';
-		$this->version = '0.1.0-dev';
+		$this->version = '1.0.0';
 		$this->const_name = 'MAIN_MODULE_'.strtoupper($this->name);
-		$this->picto = 'fa-shield-alt';
+		$this->picto = 'turnstilecaptcha@turnstilecaptcha';
 
 		$this->module_parts = array(
 			'captcha' => 1,								// core/modules/security/captcha/

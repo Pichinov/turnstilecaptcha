@@ -6,7 +6,7 @@ Module libre (GPL v3 ou ultérieure), édité par [Pichinov](https://www.pichino
 
 ## Installation
 
-1. Dolibarr 23 ou plus récent, PHP 7.4 ou plus récent avec l'extension curl.
+1. Dolibarr 23 ou plus récent (testé sur 23.0.4, 24.0.2 et 25 alpha), PHP 7.4 ou plus récent avec l'extension curl.
 2. Copier le dossier `turnstilecaptcha` dans `htdocs/custom/`, puis activer le module « Captcha Turnstile ».
 3. Créer un widget Turnstile sur le tableau de bord Cloudflare, avec le nom de domaine du Dolibarr.
 4. Dans la configuration du module : coller les deux clés, cliquer sur **Tester**, puis sur **Utiliser Turnstile**.
