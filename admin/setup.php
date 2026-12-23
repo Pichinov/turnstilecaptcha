@@ -1,0 +1,226 @@
+<?php
+/* Copyright (C) 2026 Pichinov <contact@pichinov.com>
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+
+/**
+ * \file       admin/setup.php
+ * \ingroup    turnstilecaptcha
+ * \brief      Setup of the module Turnstile Captcha
+ */
+
+$res = 0;
+if (!$res && file_exists(__DIR__.'/../../main.inc.php')) {
+	$res = @include __DIR__.'/../../main.inc.php';
+}
+if (!$res && file_exists(__DIR__.'/../../../main.inc.php')) {
+	$res = @include __DIR__.'/../../../main.inc.php';
+}
+if (!$res) {
+	die('Include of main fails');
+}
+
+/**
+ * @var Conf $conf
+ * @var DoliDB $db
+ * @var Translate $langs
+ * @var User $user
+ */
+
+require_once DOL_DOCUMENT_ROOT.'/core/lib/admin.lib.php';
+dol_include_once('/turnstilecaptcha/lib/turnstilecaptcha.lib.php');
+
+$langs->loadLangs(array('admin', 'turnstilecaptcha@turnstilecaptcha'));
+
+if (!$user->admin) {
+	accessforbidden();
+}
+
+$action = GETPOST('action', 'aZ09');
+$self = $_SERVER['PHP_SELF'];
+
+
+/*
+ * Actions
+ */
+
+if ($action == 'save') {
+	$sitekey = (string) preg_replace('/[^A-Za-z0-9_-]/', '', GETPOST('sitekey', 'alphanohtml'));
+	$secret = trim(GETPOST('secret', 'password'));
+	$ok = dolibarr_set_const($db, 'TURNSTILECAPTCHA_SITEKEY', $sitekey, 'chaine', 0, '', $conf->entity) > 0;
+	if ($secret !== '') {	// Empty field: the saved key is kept
+		$ok = $ok && dolibarr_set_const($db, 'TURNSTILECAPTCHA_SECRET', dolEncrypt($secret), 'chaine', 0, '', $conf->entity) > 0;
+	}
+	$theme = GETPOST('theme', 'aZ09');
+	$size = GETPOST('size', 'aZ09');
+	$ok = $ok && dolibarr_set_const($db, 'TURNSTILECAPTCHA_THEME', (in_array($theme, array('light', 'dark'), true) ? $theme : 'auto'), 'chaine', 0, '', $conf->entity) > 0;
+	$ok = $ok && dolibarr_set_const($db, 'TURNSTILECAPTCHA_SIZE', (in_array($size, array('compact', 'flexible'), true) ? $size : 'normal'), 'chaine', 0, '', $conf->entity) > 0;
+	$ok = $ok && dolibarr_set_const($db, 'TURNSTILECAPTCHA_SENDIP', (string) (GETPOSTINT('sendip') ? 1 : 0), 'chaine', 0, '', $conf->entity) > 0;
+	$ok = $ok && dolibarr_set_const($db, 'TURNSTILECAPTCHA_FAILCLOSED', (string) (GETPOSTINT('failclosed') ? 1 : 0), 'chaine', 0, '', $conf->entity) > 0;
+	setEventMessages($langs->trans($ok ? 'SetupSaved' : 'Error'), null, $ok ? 'mesgs' : 'errors');
+	header('Location: '.$self);
+	exit;
+}
+
+// Real check, in the browser and with Cloudflare: both keys and the domain name are right
+if ($action == 'test') {
+	$answer = turnstilecaptchaAsk((string) GETPOST('cf-turnstile-response', 'alphanohtml'));
+	if ($answer['status'] == 'ok') {
+		dolibarr_set_const($db, 'TURNSTILECAPTCHA_TESTED', turnstilecaptchaKeysPrint(), 'chaine', 0, '', $conf->entity);
+		setEventMessages($langs->trans('TurnstileCaptchaTestOk'), null, 'mesgs');
+	} else {
+		$label = 'TurnstileCaptchaTestRefused';
+		if ($answer['status'] == 'unreachable') {
+			$label = 'TurnstileCaptchaTestUnreachable';
+		} elseif (array_intersect($answer['codes'], array('invalid-input-secret', 'missing-input-secret'))) {
+			$label = 'TurnstileCaptchaTestSecret';
+		} elseif (in_array('missing-input-response', $answer['codes'], true)) {
+			$label = 'TurnstileCaptchaTestNoToken';
+		} elseif (in_array('timeout-or-duplicate', $answer['codes'], true)) {
+			$label = 'TurnstileCaptchaTestExpired';
+		}
+		setEventMessages($langs->trans($label).($answer['codes'] ? ' ('.dol_escape_htmltag(implode(', ', $answer['codes'])).')' : ''), null, 'errors');
+	}
+	header('Location: '.$self);
+	exit;
+}
+
+if ($action == 'select') {
+	if (turnstilecaptchaReady()) {
+		dolibarr_set_const($db, 'MAIN_SECURITY_ENABLECAPTCHA_HANDLER', 'cfturnstile', 'chaine', 0, '', $conf->entity);
+		setEventMessages($langs->trans('TurnstileCaptchaSelected'), null, 'mesgs');
+	} else {
+		setEventMessages($langs->trans('TurnstileCaptchaTestFirst'), null, 'errors');
+	}
+	header('Location: '.$self);
+	exit;
+}
+
+if ($action == 'unselect') {
+	dolibarr_set_const($db, 'MAIN_SECURITY_ENABLECAPTCHA_HANDLER', 'standard', 'chaine', 0, '', $conf->entity);
+	setEventMessages($langs->trans('TurnstileCaptchaUnselected'), null, 'mesgs');
+	header('Location: '.$self);
+	exit;
+}
+
+
+/*
+ * View
+ */
+
+$form = new Form($db);
+$haskeys = turnstilecaptchaHasKeys();
+$ready = turnstilecaptchaReady();
+$selected = turnstilecaptchaSelected();
+
+llxHeader('', $langs->trans('TurnstileCaptchaSetup'));
+print load_fiche_titre($langs->trans('TurnstileCaptchaSetup'), '<a href="'.DOL_URL_ROOT.'/admin/modules.php?restore_lastsearch_values=1">'.$langs->trans('BackToModuleList').'</a>', 'title_setup');
+
+if (turnstilecaptchaRescue()) {
+	print info_admin($langs->trans('TurnstileCaptchaRescueOn'), 0, 0, '1', 'warning');
+}
+if (turnstilecaptchaBlockedByCsp()) {
+	print info_admin($langs->trans('TurnstileCaptchaCsp'), 0, 0, '1', 'warning');
+}
+if ($haskeys && turnstilecaptchaIsDemoKey()) {
+	print info_admin($langs->trans('TurnstileCaptchaDemoKey'), 0, 0, '1', 'warning');
+}
+if ($selected && !$ready) {
+	print info_admin($langs->trans('TurnstileCaptchaSelectedNotReady'), 0, 0, '1', 'warning');
+}
+
+// 1. Keys and options
+print '<form method="POST" action="'.dolPrintHTMLForAttribute($self).'">';
+print '<input type="hidden" name="token" value="'.newToken().'"><input type="hidden" name="action" value="save">';
+print '<div class="div-table-responsive-no-min"><table class="noborder centpercent">';
+print '<tr class="liste_titre"><td class="titlefieldmiddle">'.$langs->trans('TurnstileCaptchaStep1').'</td><td></td></tr>';
+print '<tr class="oddeven"><td colspan="2"><span class="opacitymedium">'.$langs->trans('TurnstileCaptchaKeysHelp').'</span> <a href="https://dash.cloudflare.com/?to=/:account/turnstile" target="_blank" rel="noopener noreferrer">dash.cloudflare.com</a></td></tr>';
+print '<tr class="oddeven"><td><label for="sitekey">'.$langs->trans('TurnstileCaptchaSiteKey').'</label></td>';
+print '<td><input type="text" id="sitekey" name="sitekey" class="minwidth400" spellcheck="false" value="'.dolPrintHTMLForAttribute(getDolGlobalString('TURNSTILECAPTCHA_SITEKEY')).'"></td></tr>';
+print '<tr class="oddeven"><td><label for="secret">'.$langs->trans('TurnstileCaptchaSecretKey').'</label></td>';
+print '<td><input type="password" id="secret" name="secret" class="minwidth400" autocomplete="new-password" placeholder="'.dolPrintHTMLForAttribute(turnstilecaptchaSecret() !== '' ? $langs->transnoentities('TurnstileCaptchaSecretSaved') : '').'"></td></tr>';
+print '<tr class="oddeven"><td>'.$langs->trans('TurnstileCaptchaTheme').'</td><td>';
+print $form->selectarray('theme', array('auto' => $langs->trans('TurnstileCaptchaThemeAuto'), 'light' => $langs->trans('TurnstileCaptchaThemeLight'), 'dark' => $langs->trans('TurnstileCaptchaThemeDark')), getDolGlobalString('TURNSTILECAPTCHA_THEME', 'auto'));
+print '</td></tr>';
+print '<tr class="oddeven"><td>'.$langs->trans('TurnstileCaptchaSize').'</td><td>';
+print $form->selectarray('size', array('normal' => $langs->trans('TurnstileCaptchaSizeNormal'), 'flexible' => $langs->trans('TurnstileCaptchaSizeFlexible'), 'compact' => $langs->trans('TurnstileCaptchaSizeCompact')), getDolGlobalString('TURNSTILECAPTCHA_SIZE', 'normal'));
+print '</td></tr>';
+print '<tr class="oddeven"><td>'.$form->textwithpicto($langs->trans('TurnstileCaptchaSendIp'), $langs->trans('TurnstileCaptchaSendIpHelp')).'</td><td>'.$form->selectyesno('sendip', getDolGlobalInt('TURNSTILECAPTCHA_SENDIP'), 1).'</td></tr>';
+print '<tr class="oddeven"><td>'.$form->textwithpicto($langs->trans('TurnstileCaptchaFailClosed'), $langs->trans('TurnstileCaptchaFailClosedHelp')).'</td><td>'.$form->selectyesno('failclosed', getDolGlobalInt('TURNSTILECAPTCHA_FAILCLOSED'), 1).'</td></tr>';
+print '</table></div>';
+print $form->buttonsSaveCancel('Save', '');
+print '</form>';
+
+// 2. Test
+print '<div class="div-table-responsive-no-min"><table class="noborder centpercent">';
+print '<tr class="liste_titre"><td class="titlefieldmiddle">'.$langs->trans('TurnstileCaptchaStep2').'</td><td></td></tr>';
+print '<tr class="oddeven"><td>'.$langs->trans('Status').'</td><td>';
+if (!$haskeys) {
+	print '<span class="opacitymedium">'.$langs->trans('TurnstileCaptchaKeysMissing').'</span>';
+} else {
+	print dolGetStatus($langs->trans(turnstilecaptchaTested() ? 'TurnstileCaptchaTested' : 'TurnstileCaptchaNotTested'), '', '', (turnstilecaptchaTested() ? 'status4' : 'status1'), 5);
+}
+print '</td></tr>';
+if ($haskeys) {
+	print '<tr class="oddeven"><td>'.$langs->trans('TurnstileCaptchaTestHelp').'</td><td>';
+	print '<form method="POST" action="'.dolPrintHTMLForAttribute($self).'" id="turnstilecaptcha-test">';
+	print '<input type="hidden" name="token" value="'.newToken().'"><input type="hidden" name="action" value="test">';
+	print turnstilecaptchaWidget();
+	print '<input type="submit" class="button smallpaddingimp" value="'.dolPrintHTMLForAttribute($langs->transnoentities('TurnstileCaptchaTestButton')).'">';
+	print '</form></td></tr>';
+}
+print '</table></div><br>';
+
+// 3. Use in Dolibarr
+print '<div class="div-table-responsive-no-min"><table class="noborder centpercent">';
+print '<tr class="liste_titre"><td class="titlefieldmiddle">'.$langs->trans('TurnstileCaptchaStep3').'</td><td>'.$langs->trans('TurnstileCaptchaCaptchaUsed').'</td></tr>';
+print '<tr class="oddeven"><td>'.$langs->trans('TurnstileCaptchaChoice').'</td><td>';
+print '<form method="POST" action="'.dolPrintHTMLForAttribute($self).'" class="inline-block"><input type="hidden" name="token" value="'.newToken().'">';
+if ($selected) {
+	print dolGetStatus($langs->trans('TurnstileCaptchaOn'), '', '', ($ready ? 'status4' : 'status1'), 5);
+	print ' <input type="hidden" name="action" value="unselect"><input type="submit" class="button smallpaddingimp" value="'.dolPrintHTMLForAttribute($langs->transnoentities('TurnstileCaptchaUnselectButton')).'">';
+} else {
+	print dolGetStatus($langs->trans('TurnstileCaptchaOff'), '', '', 'status5', 5);
+	print ' <input type="hidden" name="action" value="select"><input type="submit" class="button smallpaddingimp"'.($ready ? '' : ' disabled').' value="'.dolPrintHTMLForAttribute($langs->transnoentities('TurnstileCaptchaSelectButton')).'">';
+}
+print '</form></td></tr>';
+foreach (turnstilecaptchaForms() as $f) {
+	if ($f['module'] !== '' && !isModEnabled($f['module'])) {
+		continue;
+	}
+	$on = ($f['const'] === '' || getDolGlobalString($f['const']));
+	$replaced = (!empty($f['template']) && turnstilecaptchaClassicTemplate($f['template']));
+	print '<tr class="oddeven"><td>'.$langs->trans($f['label']).'</td><td>';
+	if (!$on) {
+		print '<span class="opacitymedium">'.$langs->trans('TurnstileCaptchaFormNone').'</span>';
+	} elseif ($f['supported'] && !$replaced && $selected && $ready) {
+		print img_picto('', 'tick', 'class="pictofixedwidth"').'Turnstile';
+	} else {
+		print $langs->trans('TurnstileCaptchaFormStandard');
+	}
+	if ($replaced) {
+		print ' '.$form->textwithpicto('', $langs->trans('TurnstileCaptchaFormReplaced'));
+	}
+	if (!$f['supported']) {
+		print ' '.$form->textwithpicto('', $langs->trans('TurnstileCaptchaFormUnsupported'));
+	}
+	print '</td></tr>';
+}
+print '</table></div>';
+print '<a href="'.DOL_URL_ROOT.'/admin/security_captcha.php">'.img_picto('', 'setup', 'class="pictofixedwidth"').$langs->trans('TurnstileCaptchaFormsLink').'</a>';
+print '<br><br>'.info_admin($langs->trans('TurnstileCaptchaRescueHelp').'<br>$turnstilecaptcha_rescue = 1;');
+
+llxFooter();
+$db->close();

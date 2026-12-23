@@ -1,0 +1,100 @@
+<?php
+/* Copyright (C) 2026 Pichinov <contact@pichinov.com>
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+
+/**
+ * \file       core/modules/modTurnstileCaptcha.class.php
+ * \ingroup    turnstilecaptcha
+ * \brief      Description and activation of the module Turnstile Captcha
+ */
+
+include_once DOL_DOCUMENT_ROOT.'/core/modules/DolibarrModules.class.php';
+
+/**
+ * Description and activation class of the module Turnstile Captcha
+ */
+class modTurnstileCaptcha extends DolibarrModules
+{
+	/**
+	 * Constructor
+	 *
+	 * @param	DoliDB	$db		Database handler
+	 */
+	public function __construct($db)
+	{
+		$this->db = $db;
+
+		// TODO reserve an id on https://wiki.dolibarr.org/index.php/List_of_modules_id before any publication
+		$this->numero = 500006;
+		$this->rights_class = 'turnstilecaptcha';
+		$this->family = 'technic';
+		$this->module_position = '90';
+		$this->name = preg_replace('/^mod/i', '', get_class($this));
+		$this->description = 'TurnstileCaptchaDescription';
+		$this->descriptionlong = 'TurnstileCaptchaDescriptionLong';
+		$this->editor_name = 'Pichinov';
+		$this->editor_url = 'https://www.pichinov.com';
+		$this->version = '0.1.0-dev';
+		$this->const_name = 'MAIN_MODULE_'.strtoupper($this->name);
+		$this->picto = 'fa-shield-alt';
+
+		$this->module_parts = array(
+			'captcha' => 1,								// core/modules/security/captcha/
+			'hooks' => array('passwordforgottenpage'),	// see class/actions_turnstilecaptcha.class.php
+		);
+
+		$this->dirs = array();
+		$this->config_page_url = array('setup.php@turnstilecaptcha');
+		$this->hidden = false;
+		$this->depends = array();
+		$this->requiredby = array();
+		$this->conflictwith = array();
+		$this->langfiles = array('turnstilecaptcha@turnstilecaptcha');
+		$this->phpmin = array(7, 4);
+		$this->need_dolibarr_version = array(23, 0);
+		$this->const = array();
+		$this->tabs = array();
+		$this->dictionaries = array();
+		$this->boxes = array();
+		$this->cronjobs = array();
+		$this->rights = array();
+		$this->menu = array();
+	}
+
+	/**
+	 * Function called when the module is enabled
+	 *
+	 * @param	string	$options	Options
+	 * @return	int					1 if OK, 0 if KO
+	 */
+	public function init($options = '')
+	{
+		return $this->_init(array(), $options);
+	}
+
+	/**
+	 * Function called when the module is disabled. Dolibarr must get its own captcha back: a handler that does not exist
+	 * any more would refuse every sign-in.
+	 *
+	 * @param	string	$options	Options
+	 * @return	int					1 if OK, 0 if KO
+	 */
+	public function remove($options = '')
+	{
+		$sql = array("UPDATE ".MAIN_DB_PREFIX."const SET value = 'standard' WHERE name = 'MAIN_SECURITY_ENABLECAPTCHA_HANDLER' AND value = 'cfturnstile'");
+		return $this->_remove($sql, $options);
+	}
+}
