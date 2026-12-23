@@ -115,6 +115,19 @@ if ($action == 'unselect') {
 	exit;
 }
 
+// Captcha on or off, form by form: same settings as Setup > Security > Captcha
+if ($action == 'form_on' || $action == 'form_off') {
+	$const = GETPOST('form', 'aZ09');
+	if ($const !== '' && in_array($const, array_column(turnstilecaptchaForms(), 'const'), true)) {
+		$result = dolibarr_set_const($db, $const, ($action == 'form_on' ? '1' : '0'), 'chaine', 0, '', $conf->entity);
+		if ($result <= 0) {
+			setEventMessages($db->lasterror(), null, 'errors');
+		}
+	}
+	header('Location: '.$self.(GETPOSTINT('page_y') ? '?page_y='.GETPOSTINT('page_y') : ''));
+	exit;
+}
+
 
 /*
  * View
@@ -185,8 +198,8 @@ print '</table></div><br>';
 
 // 3. Use in Dolibarr
 print '<div class="div-table-responsive-no-min"><table class="noborder centpercent">';
-print '<tr class="liste_titre"><td class="titlefieldmiddle">'.$langs->trans('TurnstileCaptchaStep3').'</td><td>'.$langs->trans('TurnstileCaptchaCaptchaUsed').'</td></tr>';
-print '<tr class="oddeven"><td>'.$langs->trans('TurnstileCaptchaChoice').'</td><td>';
+print '<tr class="liste_titre"><td class="titlefieldmiddle">'.$langs->trans('TurnstileCaptchaStep3').'</td><td>'.$langs->trans('TurnstileCaptchaCaptchaUsed').'</td><td class="center width100">'.$langs->trans('TurnstileCaptchaProtected').'</td></tr>';
+print '<tr class="oddeven"><td>'.$langs->trans('TurnstileCaptchaChoice').'</td><td colspan="2">';
 print '<form method="POST" action="'.dolPrintHTMLForAttribute($self).'" class="inline-block"><input type="hidden" name="token" value="'.newToken().'">';
 if ($selected) {
 	print dolGetStatus($langs->trans('TurnstileCaptchaOn'), '', '', ($ready ? 'status4' : 'status1'), 5);
@@ -216,11 +229,17 @@ foreach (turnstilecaptchaForms() as $f) {
 	if (!$f['supported']) {
 		print ' '.$form->textwithpicto('', $langs->trans('TurnstileCaptchaFormUnsupported'));
 	}
+	print '</td><td class="center">';
+	if ($f['const'] === '') {
+		print $form->textwithpicto($langs->trans('TurnstileCaptchaAlways'), $langs->trans('TurnstileCaptchaAlwaysHelp'));
+	} else {
+		print '<a class="reposition" href="'.dol_escape_htmltag($self.'?action='.($on ? 'form_off' : 'form_on').'&form='.$f['const'].'&token='.newToken()).'">';
+		print img_picto($langs->trans($on ? 'Enabled' : 'Disabled'), $on ? 'switch_on' : 'switch_off').'</a>';
+	}
 	print '</td></tr>';
 }
 print '</table></div>';
-print '<a href="'.DOL_URL_ROOT.'/admin/security_captcha.php">'.img_picto('', 'setup', 'class="pictofixedwidth"').$langs->trans('TurnstileCaptchaFormsLink').'</a>';
-print '<br><br>'.info_admin($langs->trans('TurnstileCaptchaRescueHelp').'<br>$turnstilecaptcha_rescue = 1;');
+print '<br>'.info_admin($langs->trans('TurnstileCaptchaRescueHelp').'<br>$turnstilecaptcha_rescue = 1;');
 
 llxFooter();
 $db->close();

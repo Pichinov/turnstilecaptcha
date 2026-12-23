@@ -10,7 +10,7 @@ Module libre (GPL v3 ou ultérieure), édité par [Pichinov](https://www.pichino
 2. Copier le dossier `turnstilecaptcha` dans `htdocs/custom/`, puis activer le module « Captcha Turnstile ».
 3. Créer un widget Turnstile sur le tableau de bord Cloudflare, avec le nom de domaine du Dolibarr.
 4. Dans la configuration du module : coller les deux clés, cliquer sur **Tester**, puis sur **Utiliser Turnstile**.
-5. Dans Configuration > Sécurité > Captcha : choisir les formulaires protégés.
+5. Juste en dessous, activer les formulaires à protéger (mêmes réglages que Configuration > Sécurité > Captcha).
 
 Tant que les clés ne sont pas testées, le captcha classique de Dolibarr reste utilisé : une erreur de clé ne bloque personne.
 
@@ -53,7 +53,7 @@ Replaces the code to copy of Dolibarr with **Cloudflare Turnstile**. Dolibarr 23
 1. Copy the folder `turnstilecaptcha` into `htdocs/custom/` and enable the module.
 2. Create a Turnstile widget in the Cloudflare dashboard with the domain name of your Dolibarr.
 3. In the setup of the module: paste both keys, click **Test**, then **Use Turnstile**.
-4. In Setup > Security > Captcha: choose the protected forms.
+4. Just below, switch on the forms to protect (same settings as Setup > Security > Captcha).
 
 Until the keys are tested, the standard captcha stays in use. The public third-party form and WebPortal always use the standard captcha, because Dolibarr imposes it there.
 
