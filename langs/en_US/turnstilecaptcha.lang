@@ -40,6 +40,7 @@ TurnstileCaptchaTestExpired = The check has expired: run the test again.
 TurnstileCaptchaTestUnreachable = Your server cannot reach Cloudflare (firewall or proxy?).
 TurnstileCaptchaTestRefused = Cloudflare refused the check.
 TurnstileCaptchaTestFirst = Test the keys first.
+TurnstileCaptchaBadToken = The page has expired, nothing was changed. Run the action again from this page.
 TurnstileCaptchaCaptchaUsed = Captcha used
 TurnstileCaptchaChoice = Captcha of Dolibarr
 TurnstileCaptchaOn = Turnstile chosen

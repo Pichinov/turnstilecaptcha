@@ -39,6 +39,7 @@ TurnstileCaptchaTestNoToken = Le widget n'a pas répondu : vérifiez la clé du 
 TurnstileCaptchaTestExpired = La vérification a expiré : recommencez le test.
 TurnstileCaptchaTestUnreachable = Votre serveur ne parvient pas à joindre Cloudflare (pare-feu ou proxy ?).
 TurnstileCaptchaTestRefused = Cloudflare a refusé la vérification.
+TurnstileCaptchaBadToken = La page a expiré, rien n'a été modifié. Relancez l'action depuis cette page.
 TurnstileCaptchaTestFirst = Testez d'abord les clés.
 TurnstileCaptchaCaptchaUsed = Captcha utilisé
 TurnstileCaptchaChoice = Captcha de Dolibarr
