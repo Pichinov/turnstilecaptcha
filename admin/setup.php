@@ -172,14 +172,14 @@ print '<tr class="oddeven"><td><label for="sitekey">'.$langs->trans('TurnstileCa
 print '<td><input type="text" id="sitekey" name="sitekey" class="minwidth400" spellcheck="false" value="'.dolPrintHTMLForAttribute(getDolGlobalString('TURNSTILECAPTCHA_SITEKEY')).'"></td></tr>';
 print '<tr class="oddeven"><td><label for="secret">'.$langs->trans('TurnstileCaptchaSecretKey').'</label></td>';
 print '<td><input type="password" id="secret" name="secret" class="minwidth400" autocomplete="new-password" placeholder="'.dolPrintHTMLForAttribute(turnstilecaptchaSecret() !== '' ? $langs->transnoentities('TurnstileCaptchaSecretSaved') : '').'"></td></tr>';
-print '<tr class="oddeven"><td>'.$langs->trans('TurnstileCaptchaTheme').'</td><td>';
+print '<tr class="oddeven"><td><label for="theme">'.$langs->trans('TurnstileCaptchaTheme').'</label></td><td>';
 print $form->selectarray('theme', array('auto' => $langs->trans('TurnstileCaptchaThemeAuto'), 'light' => $langs->trans('TurnstileCaptchaThemeLight'), 'dark' => $langs->trans('TurnstileCaptchaThemeDark')), getDolGlobalString('TURNSTILECAPTCHA_THEME', 'auto'));
 print '</td></tr>';
-print '<tr class="oddeven"><td>'.$langs->trans('TurnstileCaptchaSize').'</td><td>';
+print '<tr class="oddeven"><td><label for="size">'.$langs->trans('TurnstileCaptchaSize').'</label></td><td>';
 print $form->selectarray('size', array('normal' => $langs->trans('TurnstileCaptchaSizeNormal'), 'flexible' => $langs->trans('TurnstileCaptchaSizeFlexible'), 'compact' => $langs->trans('TurnstileCaptchaSizeCompact')), getDolGlobalString('TURNSTILECAPTCHA_SIZE', 'normal'));
 print '</td></tr>';
-print '<tr class="oddeven"><td>'.$form->textwithpicto($langs->trans('TurnstileCaptchaSendIp'), $langs->trans('TurnstileCaptchaSendIpHelp')).'</td><td>'.$form->selectyesno('sendip', getDolGlobalInt('TURNSTILECAPTCHA_SENDIP'), 1).'</td></tr>';
-print '<tr class="oddeven"><td>'.$form->textwithpicto($langs->trans('TurnstileCaptchaFailClosed'), $langs->trans('TurnstileCaptchaFailClosedHelp')).'</td><td>'.$form->selectyesno('failclosed', getDolGlobalInt('TURNSTILECAPTCHA_FAILCLOSED'), 1).'</td></tr>';
+print '<tr class="oddeven"><td>'.$form->textwithpicto('<label for="sendip">'.$langs->trans('TurnstileCaptchaSendIp').'</label>', $langs->trans('TurnstileCaptchaSendIpHelp')).'</td><td>'.$form->selectyesno('sendip', getDolGlobalInt('TURNSTILECAPTCHA_SENDIP'), 1).'</td></tr>';
+print '<tr class="oddeven"><td>'.$form->textwithpicto('<label for="failclosed">'.$langs->trans('TurnstileCaptchaFailClosed').'</label>', $langs->trans('TurnstileCaptchaFailClosedHelp')).'</td><td>'.$form->selectyesno('failclosed', getDolGlobalInt('TURNSTILECAPTCHA_FAILCLOSED'), 1).'</td></tr>';
 print '</table></div>';
 print $form->buttonsSaveCancel('Save', '');
 print '</form>';
@@ -241,7 +241,8 @@ foreach (turnstilecaptchaForms() as $f) {
 	if ($f['const'] === '') {
 		print $form->textwithpicto($langs->trans('TurnstileCaptchaAlways'), $langs->trans('TurnstileCaptchaAlwaysHelp'));
 	} else {
-		print '<a class="reposition" href="'.dol_escape_htmltag($self.'?action='.($on ? 'form_off' : 'form_on').'&form='.$f['const'].'&token='.newToken()).'">';
+		// The name of the form is read with the state, not only "Enabled"
+		print '<a class="reposition" href="'.dol_escape_htmltag($self.'?action='.($on ? 'form_off' : 'form_on').'&form='.$f['const'].'&token='.newToken()).'" aria-label="'.dolPrintHTMLForAttribute($langs->transnoentities($f['label']).' : '.$langs->transnoentities($on ? 'Enabled' : 'Disabled')).'">';
 		print img_picto($langs->trans($on ? 'Enabled' : 'Disabled'), $on ? 'switch_on' : 'switch_off').'</a>';
 	}
 	print '</td></tr>';
