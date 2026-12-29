@@ -48,7 +48,7 @@ class modTurnstileCaptcha extends DolibarrModules
 		$this->descriptionlong = 'TurnstileCaptchaDescriptionLong';
 		$this->editor_name = 'Pichisoft';
 		$this->editor_url = 'https://pichisoft.com';
-		$this->version = '1.0.0';
+		$this->version = '1.1.0';
 		$this->const_name = 'MAIN_MODULE_'.strtoupper($this->name);
 		$this->picto = 'pichisoft@turnstilecaptcha';	// Pichisoft lion: img/object_pichisoft.png (Dolibarr <= 24) and img/pichisoft.png (25+)
 

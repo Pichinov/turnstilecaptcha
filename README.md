@@ -1,60 +1,78 @@
-# Captcha Turnstile pour Dolibarr
+# Turnstile Captcha
 
-Remplace le code à recopier de Dolibarr par **Cloudflare Turnstile** : gratuit, le plus souvent invisible.
+**Replace Dolibarr's code-to-type-in captcha with Cloudflare Turnstile: free, and most of the time invisible.**
 
-Module libre (GPL v3 ou ultérieure), édité par [Pichinov](https://www.pichinov.com). Projet indépendant, non affilié à Cloudflare. *English below.*
+✅ **Compatible with Dolibarr 21 to 25** (25 checked on its development version) · PHP 7.4 or later with the curl extension · No Dolibarr file modified: nothing to redo when you upgrade
 
-## Installation
+Your users and visitors no longer squint at distorted letters. Turnstile checks in the background that a human is there, and only asks for a click when in doubt. Free module, published by Pichisoft. Independent project, not affiliated with Cloudflare.
 
-1. Dolibarr 21 ou plus récent (testé sur 21.0.4, 22.0.5, 23.0.4, 24.0.4, 25 bêta et develop), PHP 7.4 ou plus récent avec l'extension curl. Avant Dolibarr 21, le cœur ne permet pas d'ajouter un captcha.
-2. Copier le dossier `turnstilecaptcha` dans `htdocs/custom/`, puis activer le module « Captcha Turnstile ».
-3. Créer un widget Turnstile sur le tableau de bord Cloudflare, avec le nom de domaine du Dolibarr.
-4. Dans la configuration du module : coller les deux clés, cliquer sur **Tester**, puis sur **Utiliser Turnstile**.
-5. Juste en dessous, activer les formulaires à protéger (mêmes réglages que Configuration > Sécurité > Captcha).
+## ✨ Why you will love it
 
-Tant que les clés ne sont pas testées, le captcha classique de Dolibarr reste utilisé : une erreur de clé ne bloque personne.
+- **No more code to type in.** The sign-in and the public forms stay protected against robots, without bothering people.
+- **Nobody gets locked out.** As long as the keys are not tested, Dolibarr's standard captcha stays in use. If your server cannot reach Cloudflare, the form is accepted and it is logged (an option blocks instead).
+- **Form by form.** Switch the protection on or off for each form, right from the module settings.
+- **An emergency switch.** One line in `conf/conf.php` brings back the standard captcha at once.
+- **Your secret key is stored encrypted.**
 
-## Formulaires
+## 🧩 Supported forms
 
-| Formulaire | Turnstile |
+| Form | Turnstile |
 | --- | --- |
-| Connexion à Dolibarr | oui (1) |
-| Mot de passe oublié | oui (1) |
-| Création publique de ticket | oui |
-| Adhésion en ligne | oui à partir de Dolibarr 23 (captcha classique en 22) |
-| Don en ligne | oui à partir de Dolibarr 23 (captcha classique en 22) |
-| Candidature en ligne | oui (Dolibarr 23 et plus) |
-| Formulaire public de contact (tiers) | non : Dolibarr y impose le captcha classique |
-| Portail client (WebPortal) | non : Dolibarr y impose le captcha classique |
+| Sign-in to Dolibarr | yes (1) |
+| Forgotten password | yes (1) |
+| Public ticket creation | yes |
+| Online membership | yes from Dolibarr 23 (standard captcha in 22) |
+| Online donation | yes from Dolibarr 23 (standard captcha in 22) |
+| Online job application | yes (Dolibarr 23 and later) |
+| Public contact form (third party) | no: Dolibarr imposes its standard captcha there |
+| Customer portal (WebPortal) | no: Dolibarr imposes its standard captcha there |
 
-(1) Si un thème remplace la page et y affiche le captcha classique, c'est celui-ci qui est vérifié.
+(1) If a theme replaces the page and shows the standard captcha there, that one is checked.
 
-## Bloqué à la connexion ?
+## ⚙️ Up and running in five minutes
 
-Ajouter cette ligne à la fin de `htdocs/conf/conf.php`. Le captcha classique revient aussitôt :
+1. In Dolibarr, open **Home › Setup › Modules/Applications › Deploy/install external module** and upload the module file.
+2. Enable **Turnstile Captcha**, in the *Pichisoft (Pichinov)* family.
+3. In the Cloudflare dashboard, create a free Turnstile widget with the domain name of your Dolibarr.
+4. In the module settings: paste both keys, click **Test**, then **Use Turnstile**.
+5. Just below, switch on the forms to protect (same settings as Setup › Security › Captcha).
+
+On a Dolibarr version older than 21, Dolibarr refuses to enable the module: the core only accepts other captchas since version 21.
+
+**Upgrading from 1.0.0:** disable then enable the module, then click **Use Turnstile** again.
+
+## 🔒 Locked out of the sign-in?
+
+Add this line at the end of `htdocs/conf/conf.php`. The standard captcha is back at once:
 
 ```php
 $turnstilecaptcha_rescue = 1;
 ```
 
-Avant de supprimer le dossier du module, désactiver le module : il rend la main au captcha classique. Si le dossier a déjà été supprimé, mettre `standard` dans la constante `MAIN_SECURITY_ENABLECAPTCHA_HANDLER` (table `llx_const`).
+Before deleting the module folder, disable the module: it gives the standard captcha back. If the folder is already deleted, put `standard` in the constant `MAIN_SECURITY_ENABLECAPTCHA_HANDLER` (table `llx_const`).
 
-## Bon à savoir
+## 🛡️ Good to know
 
-- **Cloudflare injoignable** : si le serveur ne peut pas contacter Cloudflare, le formulaire est accepté et c'est noté dans le journal. Une option permet de bloquer à la place.
-- **Données personnelles** : le navigateur du visiteur se connecte à Cloudflare, qui voit son adresse IP. À mentionner dans la politique de confidentialité.
-- **Content-Security-Policy** : si Dolibarr en impose une, autoriser `https://challenges.cloudflare.com` dans `script-src` et `frame-src`. La page de configuration le signale.
-- La clé secrète est enregistrée chiffrée.
+- **Personal data:** the visitor's browser connects to Cloudflare, which sees their IP address. Mention it in your privacy policy. Optionally, the module also sends the IP with the check (off by default).
+- **Content-Security-Policy:** if Dolibarr enforces one, allow `https://challenges.cloudflare.com` in `script-src` and `frame-src`. The settings page tells you.
+- The module sends nothing to Pichisoft.
 
-## English
+## 📖 Documentation
 
-Replaces the code to copy of Dolibarr with **Cloudflare Turnstile**. Dolibarr 21+, PHP 7.4+ with curl. Independent project, not affiliated with Cloudflare.
+Installation, settings and troubleshooting: everything is explained step by step in the documentation.
 
-1. Copy the folder `turnstilecaptcha` into `htdocs/custom/` and enable the module.
-2. Create a Turnstile widget in the Cloudflare dashboard with the domain name of your Dolibarr.
-3. In the setup of the module: paste both keys, click **Test**, then **Use Turnstile**.
-4. Just below, switch on the forms to protect (same settings as Setup > Security > Captcha).
+👉 **[Read the documentation](https://pichisoft.com/documentation/turnstilecaptcha/)**
 
-Until the keys are tested, the standard captcha stays in use. The public third-party form and WebPortal always use the standard captcha, because Dolibarr imposes it there.
+## 🛟 Support
 
-Locked out? Add `$turnstilecaptcha_rescue = 1;` at the end of `htdocs/conf/conf.php`: the standard captcha is back at once.
+A question, an issue? Reach us from the **[About](img/../admin/about.php)** tab of the module settings, or on [pichisoft.com](https://pichisoft.com/contact/).
+
+## 🦁 Discover our other modules
+
+Pichisoft designs Dolibarr modules made to last, and we use them every day in our own companies.
+
+👉 **[Browse all Pichisoft modules](https://pichisoft.com/modules/)**
+
+---
+
+Turnstile Captcha is a free module published by [Pichisoft](https://pichisoft.com) under the GPL v3 licence (or later). Cloudflare and Turnstile are trademarks of Cloudflare, Inc.
