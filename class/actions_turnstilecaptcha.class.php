@@ -42,6 +42,11 @@ class ActionsTurnstilecaptcha
 	public $errors = array();
 
 	/**
+	 * @var string[] Warnings (set by the hook manager of Dolibarr 23+: declared, else PHP 8.2+ warns)
+	 */
+	public $warnings = array();
+
+	/**
 	 * @var array<mixed> Results
 	 */
 	public $results = array();
