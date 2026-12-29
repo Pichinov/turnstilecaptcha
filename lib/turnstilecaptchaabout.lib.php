@@ -228,7 +228,7 @@ function turnstilecaptchaPrintAbout($db, $module, $descriptor)
 	print '<span class="psft-support-title">'.$langs->trans('PichisoftAboutSupport').'</span> ';
 	print $langs->trans('PichisoftAboutSupportText');
 	print ' <a href="mailto:'.dol_escape_htmltag($supportemail).'">'.dol_escape_htmltag($supportemail).'</a>';
-	print ' &middot; <a href="'.dol_escape_htmltag(turnstilecaptchaAboutSiteUrl().'/contact/').'" target="_blank" rel="noopener">'.$langs->trans('PichisoftAboutContact').'</a>';
+	print ' &middot; <a href="'.dol_escape_htmltag(turnstilecaptchaAboutSiteUrl().turnstilecaptchaAboutLocalized($module)['prefix'].'/contact/').'" target="_blank" rel="noopener">'.$langs->trans('PichisoftAboutContact').'</a>';
 	print '</div>';
 
 	print '</div>'; // about
