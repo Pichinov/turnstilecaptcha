@@ -99,7 +99,7 @@ class modTurnstileCaptcha extends DolibarrModules
 
 		// The entity where the module is disabled, and the value shared by all entities (0): left on, it would point to a
 		// handler that this entity does not load any more. Other entities: their own setting is not touched.
-		$sql = array("UPDATE ".MAIN_DB_PREFIX."const SET value = 'standard' WHERE name = 'MAIN_SECURITY_ENABLECAPTCHA_HANDLER' AND value = 'cfturnstile' AND entity IN (0, ".((int) $conf->entity)."))");
+		$sql = array("UPDATE ".MAIN_DB_PREFIX."const SET value = 'standard' WHERE name = 'MAIN_SECURITY_ENABLECAPTCHA_HANDLER' AND value = 'cfturnstile' AND entity IN (0, ".((int) $conf->entity).")");
 		return $this->_remove($sql, $options);
 	}
 }
