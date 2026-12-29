@@ -146,8 +146,13 @@ $haskeys = turnstilecaptchaHasKeys();
 $ready = turnstilecaptchaReady();
 $selected = turnstilecaptchaSelected();
 
-llxHeader('', $langs->trans('TurnstileCaptchaSetup'));
-print load_fiche_titre($langs->trans('TurnstileCaptchaSetup'), '<a href="'.DOL_URL_ROOT.'/admin/modules.php?restore_lastsearch_values=1">'.$langs->trans('BackToModuleList').'</a>', 'title_setup');
+dol_include_once('/turnstilecaptcha/core/modules/modTurnstileCaptcha.class.php');
+$descriptor = new modTurnstileCaptcha($db);
+$title = $descriptor->getName();	// Every tab of the module shows its name
+
+llxHeader('', $title, '', '', 0, 0, '', '', '', 'mod-turnstilecaptcha page-admin_setup');
+print load_fiche_titre($title, '<a href="'.DOL_URL_ROOT.'/admin/modules.php?restore_lastsearch_values=1">'.$langs->trans('BackToModuleList').'</a>', 'title_setup');
+print dol_get_fiche_head(turnstilecaptchaAdminPrepareHead(), 'settings', $title, -1, 'fa-key');
 
 if (turnstilecaptchaRescue()) {
 	print info_admin($langs->trans('TurnstileCaptchaRescueOn'), 0, 0, '1', 'warning');
@@ -249,6 +254,8 @@ foreach (turnstilecaptchaForms() as $f) {
 }
 print '</table></div>';
 print '<br>'.info_admin($langs->trans('TurnstileCaptchaRescueHelp').'<br>$turnstilecaptcha_rescue = 1;');
+
+print dol_get_fiche_end();
 
 llxFooter();
 $db->close();
