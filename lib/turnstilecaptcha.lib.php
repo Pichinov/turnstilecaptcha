@@ -278,21 +278,33 @@ function turnstilecaptchaBlockedByCsp()
 }
 
 /**
- * Forms of Dolibarr with a captcha: setting that enables it, module, and whether Dolibarr uses there the captcha chosen in
- * its setup (the others only know the standard captcha, whatever the choice)
+ * Forms of Dolibarr with a captcha in the running version: setting that enables it, module, and whether Dolibarr uses there
+ * the captcha chosen in its setup (the others only know the standard captcha, whatever the choice)
  *
  * @return	array<int,array{label:string,const:string,module:string,supported:bool,template?:string}>
  */
 function turnstilecaptchaForms()
 {
-	return array(
-		array('label' => 'TurnstileCaptchaFormLogin', 'const' => 'MAIN_SECURITY_ENABLECAPTCHA', 'module' => '', 'supported' => true, 'template' => 'login'),
-		array('label' => 'TurnstileCaptchaFormPassword', 'const' => '', 'module' => '', 'supported' => true, 'template' => 'passwordforgotten'),
-		array('label' => 'TurnstileCaptchaFormTicket', 'const' => 'MAIN_SECURITY_ENABLECAPTCHA_TICKET', 'module' => 'ticket', 'supported' => true),
-		array('label' => 'TurnstileCaptchaFormMember', 'const' => 'MAIN_SECURITY_ENABLECAPTCHA_MEMBER', 'module' => 'member', 'supported' => true),
-		array('label' => 'TurnstileCaptchaFormDonation', 'const' => 'MAIN_SECURITY_ENABLECAPTCHA_DONATION', 'module' => 'don', 'supported' => true),
-		array('label' => 'TurnstileCaptchaFormRecruitment', 'const' => 'MAIN_SECURITY_ENABLECAPTCHA_RECRUITMENT', 'module' => 'recruitment', 'supported' => true),
-		array('label' => 'TurnstileCaptchaFormThirdparty', 'const' => 'MAIN_SECURITY_ENABLECAPTCHA_THIRDPARTY', 'module' => 'societe', 'supported' => false),
-		array('label' => 'TurnstileCaptchaFormWebportal', 'const' => 'MAIN_SECURITY_ENABLECAPTCHA_WEBPORTAL', 'module' => 'webportal', 'supported' => false),
+	// since: first version of Dolibarr with a captcha on this form; handler: first version that uses there the chosen
+	// captcha (0: never). The public ticket form before 23 is made to work by the hook of the module.
+	$forms = array(
+		array('label' => 'TurnstileCaptchaFormLogin', 'const' => 'MAIN_SECURITY_ENABLECAPTCHA', 'module' => '', 'since' => 21, 'handler' => 21, 'template' => 'login'),
+		array('label' => 'TurnstileCaptchaFormPassword', 'const' => '', 'module' => '', 'since' => 21, 'handler' => 21, 'template' => 'passwordforgotten'),
+		array('label' => 'TurnstileCaptchaFormTicket', 'const' => 'MAIN_SECURITY_ENABLECAPTCHA_TICKET', 'module' => 'ticket', 'since' => 21, 'handler' => 21),
+		array('label' => 'TurnstileCaptchaFormMember', 'const' => 'MAIN_SECURITY_ENABLECAPTCHA_MEMBER', 'module' => 'member', 'since' => 22, 'handler' => 23),
+		array('label' => 'TurnstileCaptchaFormDonation', 'const' => 'MAIN_SECURITY_ENABLECAPTCHA_DONATION', 'module' => 'don', 'since' => 22, 'handler' => 23),
+		array('label' => 'TurnstileCaptchaFormRecruitment', 'const' => 'MAIN_SECURITY_ENABLECAPTCHA_RECRUITMENT', 'module' => 'recruitment', 'since' => 23, 'handler' => 23),
+		array('label' => 'TurnstileCaptchaFormThirdparty', 'const' => 'MAIN_SECURITY_ENABLECAPTCHA_THIRDPARTY', 'module' => 'societe', 'since' => 22, 'handler' => 0),
+		array('label' => 'TurnstileCaptchaFormWebportal', 'const' => 'MAIN_SECURITY_ENABLECAPTCHA_WEBPORTAL', 'module' => 'webportal', 'since' => 24, 'handler' => 0),
 	);
+	$version = (int) DOL_VERSION;
+	$result = array();
+	foreach ($forms as $f) {
+		if ($version >= $f['since']) {
+			$f['supported'] = ($f['handler'] > 0 && $version >= $f['handler']);
+			unset($f['since'], $f['handler']);
+			$result[] = $f;
+		}
+	}
+	return $result;
 }

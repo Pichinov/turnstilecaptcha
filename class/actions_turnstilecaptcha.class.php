@@ -42,6 +42,11 @@ class ActionsTurnstilecaptcha
 	public $errors = array();
 
 	/**
+	 * @var string[] Warnings (set by the hook manager of Dolibarr 23+: declared, else PHP 8.2+ warns)
+	 */
+	public $warnings = array();
+
+	/**
 	 * @var array<mixed> Results
 	 */
 	public $results = array();
@@ -62,9 +67,11 @@ class ActionsTurnstilecaptcha
 	}
 
 	/**
-	 * Forgotten password: Dolibarr shows the captcha chosen in its setup but always checks the code of the standard one
-	 * (user/passwordforgotten.php), so nobody could pass with another captcha. The answer of Cloudflare is given to this
-	 * check: a one-time random code when it is valid, no code at all when it is not.
+	 * Pages where Dolibarr shows the captcha chosen in its setup but always checks the code of the standard one, so nobody
+	 * could pass with another captcha:
+	 * - forgotten password (user/passwordforgotten.php), all versions;
+	 * - public ticket creation (public/ticket/create_ticket.php) before Dolibarr 23.
+	 * The answer of Cloudflare is given to this check: a one-time random code when it is valid, no code at all when it is not.
 	 *
 	 * @param	array<string,mixed>	$parameters		Parameters (context)
 	 * @param	?CommonObject		$object			Object (unused)
@@ -74,11 +81,19 @@ class ActionsTurnstilecaptcha
 	 */
 	public function doActions($parameters, &$object, &$action, $hookmanager)
 	{
-		if (!in_array('passwordforgottenpage', explode(':', (string) ($parameters['context'] ?? '')), true) || $action != 'buildnewpassword') {
+		$contexts = explode(':', (string) ($parameters['context'] ?? ''));
+		if (in_array('passwordforgottenpage', $contexts, true) && $action == 'buildnewpassword') {
+			dol_include_once('/turnstilecaptcha/lib/turnstilecaptcha.lib.php');
+			if (turnstilecaptchaClassicTemplate('passwordforgotten')) {
+				return 0;
+			}
+		} elseif (in_array('publicnewticketcard', $contexts, true) && $action == 'create_ticket' && GETPOST('save', 'alpha')
+			&& (int) DOL_VERSION < 23 && getDolGlobalString('MAIN_SECURITY_ENABLECAPTCHA_TICKET')) {
+			dol_include_once('/turnstilecaptcha/lib/turnstilecaptcha.lib.php');
+		} else {
 			return 0;
 		}
-		dol_include_once('/turnstilecaptcha/lib/turnstilecaptcha.lib.php');
-		if (!turnstilecaptchaSelected() || !turnstilecaptchaReady() || turnstilecaptchaClassicTemplate('passwordforgotten')) {
+		if (!turnstilecaptchaSelected() || !turnstilecaptchaReady()) {
 			return 0;
 		}
 		unset($_SESSION['dol_antispam_value'], $_GET['code'], $_POST['code']);

@@ -6,7 +6,7 @@ Module libre (GPL v3 ou ultérieure), édité par [Pichinov](https://www.pichino
 
 ## Installation
 
-1. Dolibarr 23 ou plus récent (testé sur 23.0.4, 24.0.2 et 25 alpha), PHP 7.4 ou plus récent avec l'extension curl.
+1. Dolibarr 21 ou plus récent (testé sur 21.0.4, 22.0.5, 23.0.4, 24.0.4, 25 bêta et develop), PHP 7.4 ou plus récent avec l'extension curl. Avant Dolibarr 21, le cœur ne permet pas d'ajouter un captcha.
 2. Copier le dossier `turnstilecaptcha` dans `htdocs/custom/`, puis activer le module « Captcha Turnstile ».
 3. Créer un widget Turnstile sur le tableau de bord Cloudflare, avec le nom de domaine du Dolibarr.
 4. Dans la configuration du module : coller les deux clés, cliquer sur **Tester**, puis sur **Utiliser Turnstile**.
@@ -21,9 +21,9 @@ Tant que les clés ne sont pas testées, le captcha classique de Dolibarr reste 
 | Connexion à Dolibarr | oui (1) |
 | Mot de passe oublié | oui (1) |
 | Création publique de ticket | oui |
-| Adhésion en ligne | oui |
-| Don en ligne | oui |
-| Candidature en ligne | oui |
+| Adhésion en ligne | oui à partir de Dolibarr 23 (captcha classique en 22) |
+| Don en ligne | oui à partir de Dolibarr 23 (captcha classique en 22) |
+| Candidature en ligne | oui (Dolibarr 23 et plus) |
 | Formulaire public de contact (tiers) | non : Dolibarr y impose le captcha classique |
 | Portail client (WebPortal) | non : Dolibarr y impose le captcha classique |
 
@@ -48,7 +48,7 @@ Avant de supprimer le dossier du module, désactiver le module : il rend la main
 
 ## English
 
-Replaces the code to copy of Dolibarr with **Cloudflare Turnstile**. Dolibarr 23+, PHP 7.4+ with curl. Independent project, not affiliated with Cloudflare.
+Replaces the code to copy of Dolibarr with **Cloudflare Turnstile**. Dolibarr 21+, PHP 7.4+ with curl. Independent project, not affiliated with Cloudflare.
 
 1. Copy the folder `turnstilecaptcha` into `htdocs/custom/` and enable the module.
 2. Create a Turnstile widget in the Cloudflare dashboard with the domain name of your Dolibarr.
