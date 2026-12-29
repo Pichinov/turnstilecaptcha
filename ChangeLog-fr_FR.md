@@ -11,7 +11,7 @@
 - Le module rejoint la famille Pichisoft (Pichinov), avec l'icône Pichisoft.
 - Nouvel identifiant de module, 500195 : le précédent était déjà utilisé par un autre module. Après la mise à jour, désactivez puis réactivez le module, puis cliquez de nouveau sur **Utiliser Turnstile**.
 - La configuration ne liste que les formulaires qui existent dans votre version de Dolibarr.
-- La désactivation du module ne rétablit le captcha classique que dans l'entité où il est désactivé.
+- La désactivation du module ne rétablit le captcha classique que dans l'entité où il est désactivé et pour la valeur commune à toutes les entités : les autres entités gardent leur réglage.
 - Les actions de la configuration sont mieux protégées.
 - Libellés plus clairs pour les lecteurs d'écran dans la configuration.
 

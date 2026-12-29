@@ -11,7 +11,7 @@
 - The module now belongs to the Pichisoft (Pichinov) family, with the Pichisoft icon.
 - New module identifier, 500195: the previous one was already used by another module. After the upgrade, disable then enable the module, then click **Use Turnstile** again.
 - The settings only list the forms that exist in your version of Dolibarr.
-- Disabling the module only restores the standard captcha in the entity where it is disabled.
+- Disabling the module only restores the standard captcha in the entity where it is disabled and for the value shared by all entities: the other entities keep their setting.
 - The settings actions are better protected.
 - Clearer labels for screen readers in the settings.
 
