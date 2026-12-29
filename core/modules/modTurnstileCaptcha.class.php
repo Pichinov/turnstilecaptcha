@@ -37,8 +37,8 @@ class modTurnstileCaptcha extends DolibarrModules
 	{
 		$this->db = $db;
 
-		// Range 194111 - 194120 of Pichinov, see https://wiki.dolibarr.org/index.php/List_of_modules_id
-		$this->numero = 194119;
+		// Temporary id (> 500000) of the Pichisoft id table: 194119 belongs to another module
+		$this->numero = 500195;
 		$this->rights_class = 'turnstilecaptcha';
 		$this->family = 'technic';
 		$this->module_position = '90';
@@ -53,7 +53,7 @@ class modTurnstileCaptcha extends DolibarrModules
 
 		$this->module_parts = array(
 			'captcha' => 1,								// core/modules/security/captcha/
-			'hooks' => array('passwordforgottenpage'),	// see class/actions_turnstilecaptcha.class.php
+			'hooks' => array('passwordforgottenpage', 'publicnewticketcard'),	// see class/actions_turnstilecaptcha.class.php
 		);
 
 		$this->dirs = array();
@@ -64,7 +64,7 @@ class modTurnstileCaptcha extends DolibarrModules
 		$this->conflictwith = array();
 		$this->langfiles = array('turnstilecaptcha@turnstilecaptcha');
 		$this->phpmin = array(7, 4);
-		$this->need_dolibarr_version = array(23, 0);
+		$this->need_dolibarr_version = array(21, 0);	// Captcha handlers exist in the core since Dolibarr 21
 		$this->const = array();
 		$this->tabs = array();
 		$this->dictionaries = array();
@@ -94,7 +94,10 @@ class modTurnstileCaptcha extends DolibarrModules
 	 */
 	public function remove($options = '')
 	{
-		$sql = array("UPDATE ".MAIN_DB_PREFIX."const SET value = 'standard' WHERE name = 'MAIN_SECURITY_ENABLECAPTCHA_HANDLER' AND value = 'cfturnstile'");
+		global $conf;
+
+		// Only the entity where the module is disabled
+		$sql = array("UPDATE ".MAIN_DB_PREFIX."const SET value = 'standard' WHERE name = 'MAIN_SECURITY_ENABLECAPTCHA_HANDLER' AND value = 'cfturnstile' AND entity = ".((int) $conf->entity));
 		return $this->_remove($sql, $options);
 	}
 }
