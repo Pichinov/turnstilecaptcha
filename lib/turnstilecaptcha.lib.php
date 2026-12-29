@@ -245,6 +245,36 @@ function turnstilecaptchaVerify()
 }
 
 /**
+ * Tabs of the setup of the module
+ *
+ * @return	array<int,array<int,string>>
+ */
+function turnstilecaptchaAdminPrepareHead()
+{
+	global $langs, $conf;
+
+	$langs->loadLangs(array('turnstilecaptcha@turnstilecaptcha'));
+
+	$h = 0;
+	$head = array();
+
+	$head[$h][0] = dol_buildpath('/turnstilecaptcha/admin/setup.php', 1);
+	$head[$h][1] = $langs->trans('Settings');
+	$head[$h][2] = 'settings';
+	$h++;
+
+	$head[$h][0] = dol_buildpath('/turnstilecaptcha/admin/about.php', 1);
+	$head[$h][1] = $langs->trans('About');
+	$head[$h][2] = 'about';
+	$h++;
+
+	complete_head_from_modules($conf, $langs, null, $head, $h, 'turnstilecaptcha@turnstilecaptcha');
+	complete_head_from_modules($conf, $langs, null, $head, $h, 'turnstilecaptcha@turnstilecaptcha', 'remove');
+
+	return $head;
+}
+
+/**
  * The token sent with an action of the setup page is the one of the session. Checked by the module itself: before
  * Dolibarr 24 the core does not check it for links (GET), so a link could switch the captcha off.
  *
