@@ -51,6 +51,14 @@ if (!$user->admin) {
 $action = GETPOST('action', 'aZ09');
 $self = $_SERVER['PHP_SELF'];
 
+// Every action needs the token of the session; the ones that save something must be posted
+if ($action !== '' && (!turnstilecaptchaValidActionToken()
+	|| (in_array($action, array('save', 'test', 'select', 'unselect'), true) && $_SERVER['REQUEST_METHOD'] !== 'POST'))) {
+	setEventMessages($langs->trans('TurnstileCaptchaBadToken'), null, 'errors');
+	header('Location: '.$self);
+	exit;
+}
+
 
 /*
  * Actions

@@ -245,6 +245,20 @@ function turnstilecaptchaVerify()
 }
 
 /**
+ * The token sent with an action of the setup page is the one of the session. Checked by the module itself: before
+ * Dolibarr 24 the core does not check it for links (GET), so a link could switch the captcha off.
+ *
+ * @return	bool
+ */
+function turnstilecaptchaValidActionToken()
+{
+	$token = GETPOST('token', 'alpha');
+	$expected = empty($_SESSION['token']) ? '' : (string) $_SESSION['token'];
+
+	return ($token !== '' && $expected !== '' && hash_equals($expected, $token));
+}
+
+/**
  * The Content-Security-Policy forced in Dolibarr blocks the script or the frame of Cloudflare
  *
  * @return	bool
