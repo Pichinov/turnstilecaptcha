@@ -51,7 +51,7 @@ Vos utilisateurs et vos visiteurs ne déchiffrent plus de lettres déformées. T
 
 Sur une version de Dolibarr antérieure à 21, Dolibarr refuse d'activer le module : le cœur n'accepte d'autres captchas que depuis la version 21.
 
-**Mise à jour depuis la 1.0.0 :** désactivez puis réactivez le module, puis cliquez de nouveau sur **Utiliser Turnstile**.
+**Mise à jour depuis une version précédente :** désactivez puis réactivez le module, puis cliquez de nouveau sur **Utiliser Turnstile**.
 
 ## 🔒 Bloqué à la connexion ?
 

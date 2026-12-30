@@ -51,7 +51,7 @@ Your users and visitors no longer squint at distorted letters. Turnstile checks 
 
 On a Dolibarr version older than 21, Dolibarr refuses to enable the module: the core only accepts other captchas since version 21.
 
-**Upgrading from 1.0.0:** disable then enable the module, then click **Use Turnstile** again.
+**Upgrading from an earlier version:** disable then enable the module, then click **Use Turnstile** again.
 
 ## 🔒 Locked out of the sign-in?
 
