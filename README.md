@@ -24,6 +24,8 @@ Your users and visitors no longer squint at distorted letters. Turnstile checks 
 
 ![Module settings: Turnstile chosen, one switch per form](img/readme-settings-en.png)
 
+👉 **[Try it on our demo ERP](https://demo.pichisoft.com/)**: login `demo`, password `demo`. Its sign-in page is protected by Turnstile. The data is reset every night.
+
 ## 🧩 Supported forms
 
 | Form | Turnstile |

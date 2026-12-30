@@ -24,6 +24,8 @@ Vos utilisateurs et vos visiteurs ne déchiffrent plus de lettres déformées. T
 
 ![Configuration du module : Turnstile choisi, un interrupteur par formulaire](img/readme-settings-fr.png)
 
+👉 **[Essayez-le sur notre ERP de démo](https://demo.pichisoft.com/)** : identifiant `demo`, mot de passe `demo`. Sa page de connexion est protégée par Turnstile. Les données sont réinitialisées chaque nuit.
+
 ## 🧩 Formulaires pris en charge
 
 | Formulaire | Turnstile |
