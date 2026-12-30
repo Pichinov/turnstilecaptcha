@@ -1,5 +1,10 @@
 # Captcha Turnstile — Journal des versions
 
+## Version 1.1.1 – 30 décembre 2026
+
+**Améliorations**
+- Identifiant de module définitif, 210500, réservé pour la diffusion sur le Dolistore. Après la mise à jour, désactivez puis réactivez le module, puis cliquez de nouveau sur **Utiliser Turnstile**.
+
 ## Version 1.1.0 – 29 décembre 2026
 
 **Nouveautés**
