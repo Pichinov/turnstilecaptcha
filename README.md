@@ -1,5 +1,7 @@
 # Turnstile Captcha
 
+![Turnstile Captcha for Dolibarr: the sign-in protected by Cloudflare Turnstile](img/readme-banner-en.jpg)
+
 **Replace Dolibarr's code-to-type-in captcha with Cloudflare Turnstile: free, and most of the time invisible.**
 
 ✅ **Compatible with Dolibarr 21 to 25** (25 checked on its development version) · PHP 7.4 or later with the curl extension · No Dolibarr file modified: nothing to redo when you upgrade
@@ -13,6 +15,16 @@ Your users and visitors no longer squint at distorted letters. Turnstile checks 
 - **Form by form.** Switch the protection on or off for each form, right from the module settings.
 - **An emergency switch.** One line in `conf/conf.php` brings back the standard captcha at once.
 - **Your secret key is stored encrypted.**
+
+## 👀 See it in action
+
+![Dolibarr sign-in page: Turnstile shows a green check mark, no code to type in](img/readme-login-en.png)
+
+![Public ticket form protected by Turnstile](img/readme-forms-en.png)
+
+![Module settings: Turnstile chosen, one switch per form](img/readme-settings-en.png)
+
+👉 **[Try it on our demo ERP](https://demo.pichisoft.com/)**: login `demo`, password `demo`. Its sign-in page is protected by Turnstile. The data is reset every night.
 
 ## 🧩 Supported forms
 

@@ -1,5 +1,7 @@
 # Captcha Turnstile
 
+![Captcha Turnstile pour Dolibarr : la connexion protégée par Cloudflare Turnstile](img/readme-banner-fr.jpg)
+
 **Remplacez le code à recopier de Dolibarr par Cloudflare Turnstile : gratuit, et le plus souvent invisible.**
 
 ✅ **Compatible avec Dolibarr 21 à 25** (25 vérifié sur sa version de développement) · PHP 7.4 ou plus récent avec l'extension curl · Aucun fichier de Dolibarr modifié : rien à refaire lors des mises à jour
@@ -13,6 +15,16 @@ Vos utilisateurs et vos visiteurs ne déchiffrent plus de lettres déformées. T
 - **Formulaire par formulaire.** Activez ou coupez la protection de chaque formulaire, directement dans la configuration du module.
 - **Un interrupteur de secours.** Une ligne dans `conf/conf.php` rétablit aussitôt le captcha classique.
 - **Votre clé secrète est enregistrée chiffrée.**
+
+## 👀 Voir en images
+
+![Page de connexion de Dolibarr : Turnstile affiche une coche verte, aucun code à recopier](img/readme-login-fr.png)
+
+![Formulaire public de création de ticket protégé par Turnstile](img/readme-forms-fr.png)
+
+![Configuration du module : Turnstile choisi, un interrupteur par formulaire](img/readme-settings-fr.png)
+
+👉 **[Essayez-le sur notre ERP de démo](https://demo.pichisoft.com/)** : identifiant `demo`, mot de passe `demo`. Sa page de connexion est protégée par Turnstile. Les données sont réinitialisées chaque nuit.
 
 ## 🧩 Formulaires pris en charge
 
