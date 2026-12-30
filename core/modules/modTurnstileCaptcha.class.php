@@ -38,7 +38,7 @@ class modTurnstileCaptcha extends DolibarrModules
 		$this->db = $db;
 
 		// Temporary id (> 500000) of the Pichisoft id table: 194119 belongs to another module
-		$this->numero = 500195;
+		$this->numero = 210500;
 		$this->rights_class = 'turnstilecaptcha';
 		$this->family = 'pichisoft';
 		$this->familyinfo = array('pichisoft' => array('position' => '001', 'label' => 'Pichisoft (Pichinov)'));
@@ -48,7 +48,7 @@ class modTurnstileCaptcha extends DolibarrModules
 		$this->descriptionlong = 'TurnstileCaptchaDescriptionLong';
 		$this->editor_name = 'Pichisoft';
 		$this->editor_url = 'https://pichisoft.com';
-		$this->version = '1.1.0';
+		$this->version = '1.1.1';
 		$this->const_name = 'MAIN_MODULE_'.strtoupper($this->name);
 		$this->picto = 'pichisoft@turnstilecaptcha';	// Pichisoft lion: img/object_pichisoft.png (Dolibarr <= 24) and img/pichisoft.png (25+)
 

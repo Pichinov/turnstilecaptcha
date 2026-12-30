@@ -1,7 +1,7 @@
 # Turnstile Captcha
 CHARSET = UTF-8
-Module500195Name = Captcha Turnstile
-Module500195Desc = Captcha Cloudflare Turnstile pour la connexion et les formulaires publics de Dolibarr
+Module210500Name = Captcha Turnstile
+Module210500Desc = Captcha Cloudflare Turnstile pour la connexion et les formulaires publics de Dolibarr
 ModuleTurnstileCaptchaName = Captcha Turnstile
 ModuleTurnstileCaptchaDesc = Captcha Cloudflare Turnstile pour la connexion et les formulaires publics de Dolibarr
 TurnstileCaptchaDescription = Captcha Cloudflare Turnstile pour la connexion et les formulaires publics de Dolibarr
